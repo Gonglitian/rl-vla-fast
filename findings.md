@@ -77,7 +77,14 @@
 ## Issues Encountered
 | Issue | Resolution |
 |-------|------------|
-|       |            |
+| torch.compile 破坏 unnorm_key 传递 | 推理用 raw_model, compile 只用于训练 forward |
+| NF4 + LoRA 后 bf16/float 混合精度错误 | 递归转换所有未量化层到 bf16 |
+| prepare_model_for_kbit_training 改变模型输出 | 零 LoRA 初始化时 action 差异达 1.06 |
+| predict_action 返回 tuple 非 tensor | result[0] 是 numpy action |
+| 双摄像头时 num_images_in_input 默认为 1 | set_num_images_in_input(2) 在 weight 加载后调用 |
+| 动作太小且机器人几乎不动 | 执行 ALL 8 个 chunks (open-loop) + 双摄像头 |
+| 0% zero-shot | 根本原因: 缺少 (1) 双摄像头 (2) open-loop 执行 (3) 中心裁剪 |
+| 20% zero-shot (官方路径) | 待加 center_crop 验证到 >90% |
 
 ## Resources
 - vERL: https://github.com/verl-project/verl

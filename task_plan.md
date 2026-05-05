@@ -4,7 +4,7 @@
 自研一套基于 vERL Fork 的高性能 VLA RL Post-training 框架，在训练速度和显存效率上显著超越 SimpleVLA-RL，首个 MVP 使用 OpenVLA + LIBERO + GRPO 验证。
 
 ## Current Phase
-Phase 4 (环境就绪, 模型加载通过, 待完成完整前向推理)
+Phase 5 — 代码推送 + 文档整理 (baseline 20% zero-shot 已建立, 中心裁剪待验证)
 
 ## Phases
 
@@ -38,28 +38,25 @@ Phase 4 (环境就绪, 模型加载通过, 待完成完整前向推理)
 - **Status:** complete
 
 ### Phase 4: MVP Implementation & Verification
-- [x] 配置 conda 环境 (rl-vla-fast: PyTorch 2.5.1, FlashAttn 2.8, PEFT 0.19, bitsandbytes 0.49)
+- [x] 配置 conda 环境 (rl-vla-fast: PyTorch 2.5.1, FlashAttn 2.8, PEFT, bitsandbytes)
 - [x] 确认路径: Checkpoint, LIBERO, 数据集, 数据盘
-- [x] 集成 OpenVLA-OFT 模型定义 (复制 SimpleVLA-RL 的 standalone modeling_prismatic, 修复 transformers 5.7 兼容)
-- [x] 模型成功加载到 GPU4 (7.5B params, ~0.1s weight loading)
-- [x] 完整前向推理验证通过 (Action shape: (1, 8, 7), ~40GB VRAM)
-- [ ] 实现 LIBERO 数据集加载器
-- [ ] 实现 GRPO 完整训练循环 (action log-prob + trajectory)
-- [ ] 在 GPU4 跑通 QLoRA 模式
-- [ ] 验证训练 loss 下降
+- [x] 集成 OpenVLA-OFT 模型定义 (standalone modeling_prismatic, 修复 transformers 5.7 兼容)
+- [x] NF4/BF16 双模式模型加载
+- [x] 官方 predict_action + L1Regression action_head 路径
+- [x] norm_stats 修复: 从 dataset_statistics.json 覆盖
+- [x] 双摄像头 + open-loop (8 chunks) + image flip + prompt 格式对齐官方
+- [x] Zero-shot 从 0% 提升到 20% (双摄 + open-loop + 官方推理路径)
+- [ ] 中心裁剪 (center_crop) 验证 — 预计进一步提升到 >90%
+- [ ] GRPO 完整训练循环
 - **Status:** in_progress
 
-### Phase 3: Core Framework Skeleton
-- [ ] Fork vERL 到项目 `src/rl_vla_fast/` 目录
-- [ ] 创建框架架构设计文档 (`docs/architecture.md`)
-- [ ] 实现 VLA Rollout 模块 (基于 vLLM/SGLang，支持 Prefix Caching)
-- [ ] 实现 Environment 模块 (LIBERO 环境管理、多环境并行)
-- [ ] 实现 Reward 模块 (二元成功奖励、可选过程奖励)
-- [ ] 实现 GRPO 训练循环 (去掉 KL 散度的简化版)
-- [ ] 集成量化支持 (QLoRA 模式: INT4/NF4 + LoRA)
-- [ ] 集成加速技术 (torch.compile, Flash Attention 2, CUDA Graph 可选)
-- [ ] 编写配置系统 (YAML-based, 兼容 vERL 风格)
-- **Status:** pending
+### Phase 5: Optimization & Documentation
+- [ ] 更新 plan files (task_plan.md, findings.md, progress.md)
+- [x] Git init + commit
+- [ ] 创建 GitHub repo 并 push
+- [ ] 应用优化技术 (torch.compile CUDA Graph, prefix caching)
+- [ ] Benchmark 报告
+- **Status:** in_progress
 
 ### Phase 4: MVP Implementation & Verification
 - [ ] 配置 OpenVLA-OFT + LIBERO benchmark 环境
@@ -78,12 +75,13 @@ Phase 4 (环境就绪, 模型加载通过, 待完成完整前向推理)
 - **Status:** pending
 
 ## Key Questions
-1. vERL 的 VLA 模块和 SimpleVLA-RL 的扩展之间有哪些重复？哪些可以直接继承？
-2. FluxVLA 的 Triton fused kernels 能否直接适配到 OpenVLA 的 LLaMA backbone？
-3. Prefix Caching (APC) 在 GRPO 多轨迹采样场景中，vLLM vs SGLang 哪个更成熟？
-4. QLoRA (NF4 + LoRA) 在 RTX 4090 上跑 OpenVLA-7B GRPO 的显存和速度预估？
-5. SimpleVLA-RL 的 "pushcut" 现象是否在我们的框架中可复现？
-6. vLLM vs PyTorch 动作概率不一致问题 (VLAC 发现 ~60% 数据不可用) 如何规避？
+1. vERL 的 VLA 模块和 SimpleVLA-RL 的扩展之间有哪些重复？哪些可以直接继承？→ vERL VLA 模块已移除, SimpleVLA-RL 是事实标准
+2. FluxVLA 的 Triton fused kernels 能否直接适配到 OpenVLA 的 LLaMA backbone？→ ~70% 可复用
+3. Prefix Caching (APC) 在 GRPO 多轨迹采样场景中，vLLM vs SGLang 哪个更成熟？→ vLLM APC 开箱即用
+4. QLoRA (NF4 + LoRA) 在 RTX 4090 上跑 OpenVLA-7B GRPO 的显存和速度预估？→ NF4 4.3GB, LoRA 80M 可训练
+5. SimpleVLA-RL 的 "pushcut" 现象是否在我们的框架中可复现？→ 待 GRPO 训练后验证
+6. vLLM vs PyTorch 动作概率不一致问题 如何规避？→ PyTorch 重算 log-prob
+7. 官方 eval 的 zero-shot 路径和我们的有何差异？→ 已对齐: predict_action + L1Regression action_head + 双摄 + open-loop
 
 ## Decisions Made
 | Decision | Rationale |
