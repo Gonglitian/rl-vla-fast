@@ -1,0 +1,49 @@
+# Reference repositories (heavy, not our code)
+references/
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Training artifacts
+outputs/
+logs/
+checkpoints/
+wandb/
+*.pt
+*.bin
+*.safetensors
+
+# Data
+data/
+datasets/
+
+# Environment
+.env
+*.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+*.log
